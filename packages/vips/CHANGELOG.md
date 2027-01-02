@@ -4,7 +4,7 @@
 
 ### Bug Fixes
 
--   Fix sub-sizes of EXIF-rotated images being generated too small ([#00000](https://github.com/WordPress/gutenberg/pull/00000)).
+-   Fix sub-sizes of EXIF-rotated images being generated too small ([#89288](https://github.com/WordPress/gutenberg/pull/89288)).
 
 ## 5.4.0 (2026-12-16)
 
