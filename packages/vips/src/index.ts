@@ -902,10 +902,16 @@ export async function resizeImage(
 			);
 			image.onProgress = onProgress;
 		} else {
+			// `thumbnail` applies the EXIF orientation. Values 5 to 8 swap the
+			// width and height.
+			const isSwapped =
+				frames === 1 &&
+				image.getTypeof( 'orientation' ) !== 0 &&
+				image.getInt( 'orientation' ) >= 5;
 			image = applyResizeAndCrop(
 				resize,
-				width,
-				pageHeight,
+				isSwapped ? pageHeight : width,
+				isSwapped ? width : pageHeight,
 				smartCrop,
 				( resizeWidth, thumbnailOptions ) => {
 					if ( isHighBitDepth ) {

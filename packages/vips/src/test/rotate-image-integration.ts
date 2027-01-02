@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type VipsFactory from 'wasm-vips';
-import { rotateImage } from '../';
+import { resizeImage, rotateImage } from '../';
 
 /**
  * Integration tests for EXIF-based rotation, using real fixture images with
@@ -212,6 +212,35 @@ describe( 'rotateImage EXIF orientation fixtures', () => {
 			);
 			expect( reportedOrientation( rotated ) ).toBe( 1 );
 			rotated.delete();
+		}
+	);
+
+	it.each( [ 5, 6, 7, 8 ] )(
+		'resizes an image with EXIF orientation %i using its upright dimensions',
+		async ( orientation ) => {
+			const source = vips.Image.newFromBuffer(
+				loadFixture( 'exif-rotated-90cw.jpg' )
+			).copy();
+			source.setInt( 'orientation', orientation );
+			const buffer = source.jpegsaveBuffer( { keep: 'all' } )
+				.buffer as ArrayBuffer;
+			source.delete();
+
+			const withoutHeight = await resizeImage(
+				'test-item',
+				buffer,
+				'image/jpeg',
+				{ width: 16, height: 0 }
+			);
+			expect( withoutHeight ).toMatchObject( { width: 16, height: 32 } );
+
+			const positionalCrop = await resizeImage(
+				'test-item',
+				buffer,
+				'image/jpeg',
+				{ width: 16, height: 12, crop: [ 'left', 'top' ] }
+			);
+			expect( positionalCrop ).toMatchObject( { width: 16, height: 12 } );
 		}
 	);
 
